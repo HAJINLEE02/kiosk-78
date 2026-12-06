@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>78세의 화면</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%233d4a5c%22/%3E%3C/svg%3E">
+<style>
+:root{--ink:#1d1d1f;--sub:#6b6b70;--line:#d9d9de;--bg:#f2f2f4;--card:#fff;--accent:#2f5bd3;--warn:#c4362c;--ok:#1f7a4d}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;background:#111;color:var(--ink);word-break:keep-all;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:440px;margin:0 auto;min-height:100%;background:var(--bg);position:relative;overflow:hidden}
+.hidden{display:none!important}
+button{font:inherit;cursor:pointer}
+
+/* 안내·결과 화면(효과 없음) */
+.plain{padding:28px 20px 32px;font-size:16px;line-height:1.6;min-height:100vh;background:#fff}
+.plain h1{font-size:26px;line-height:1.3;margin-bottom:14px}
+.plain .tag{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--ink);padding:3px 9px;border-radius:99px;margin-bottom:14px}
+.who{background:var(--bg);border-radius:14px;padding:16px;margin:18px 0}
+.who b{display:inline-block;width:92px;color:var(--sub);font-weight:500}
+.who div{padding:3px 0}
+.mission{border-left:4px solid var(--accent);padding:4px 0 4px 12px;margin:18px 0;font-weight:600}
+.opts label{display:flex;gap:10px;align-items:center;padding:8px 0;font-size:15px}
+.opts input{width:20px;height:20px}
+.big{display:block;width:100%;padding:16px;border:0;border-radius:14px;background:var(--ink);color:#fff;font-size:18px;font-weight:700;margin-top:12px}
+.big.alt{background:#fff;color:var(--ink);border:2px solid var(--ink)}
+.note{font-size:12px;color:var(--sub);margin-top:16px}
+.score{font-size:44px;font-weight:800;line-height:1.1;margin:6px 0 4px}
+.stat{border-top:1px solid var(--line);padding:14px 0}
+.stat .n{font-size:30px;font-weight:800}
+.stat .src{font-size:12px;color:var(--sub);margin-top:2px}
+.compare{background:var(--bg);border-radius:14px;padding:14px 16px;margin:14px 0;font-weight:600}
+
+/* 체험 상단 표시줄(효과 없음) */
+.hud{position:sticky;top:0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#111;color:#fff;font-size:15px;font-weight:700}
+.hud .t.low{color:#ff6b5e}
+.me{position:sticky;top:42px;z-index:49;background:#fff6d6;color:#5a4a00;font-size:12.5px;padding:6px 14px;border-bottom:1px solid #eadb9a}
+
+/* 무인 신청기 화면 */
+#kiosk{min-height:calc(100vh - 72px);font-size:11px;color:#55565c;position:relative}
+.hard #kiosk{filter:blur(1.1px) contrast(.82);animation:shake .22s infinite}
+@keyframes shake{0%{transform:translate(0,0)}25%{transform:translate(.6px,-.5px)}50%{transform:translate(-.5px,.6px)}75%{transform:translate(.5px,.4px)}}
+.kbar{background:#3d4a5c;color:#e8eaee;padding:9px 10px;display:flex;justify-content:space-between;align-items:center}
+.kbar .logo{font-weight:700;font-size:12px}
+.kbar .mini{font-size:9px;opacity:.8}
+.kbody{padding:10px}
+.ktitle{font-size:13px;font-weight:700;color:#3a3b40;margin:4px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.tile{background:#e4e6ea;border:1px solid #cfd2d8;border-radius:4px;padding:10px 2px;font-size:10px;color:#4a4b50;text-align:center;line-height:1.25;min-height:46px}
+.tile.ad{grid-column:span 4;background:#dfe7f5;color:#4b5f8a;min-height:38px}
+.row{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid #e0e1e5;padding:8px;margin-bottom:3px;font-size:11px}
+.cat{background:#eceef1;font-weight:700}
+.btnrow{display:flex;gap:5px;margin-top:10px}
+.kbtn{flex:1;padding:7px 4px;border:1px solid #c7cad0;background:#eef0f3;color:#55565c;font-size:10px;border-radius:3px}
+.kbtn.main{background:#5a7bc4;color:#eef2fb;border-color:#5a7bc4;font-size:12px;padding:10px 4px}
+.kbtn.dim{background:#e9eaec;color:#8b8c91}
+.back{font-size:9px;color:#8b8c91;background:none;border:0;padding:4px 2px;text-decoration:underline}
+.txt{background:#fff;border:1px solid #e0e1e5;padding:8px;line-height:1.5;margin-bottom:6px}
+.txt h4{font-size:11px;color:#3a3b40;margin-bottom:2px}
+.field{margin-bottom:6px}
+.field label{display:block;font-size:9px;color:#8b8c91;margin-bottom:2px}
+.field input,.field select{width:100%;padding:6px;border:1px solid #cfd2d8;background:#fff;font-size:16px;color:#333;border-radius:2px}
+.chk{display:flex;gap:5px;align-items:center;font-size:9px;padding:3px 0;color:#77787d}
+.chk input{width:11px;height:11px}
+.err{color:#c25a52;font-size:10px;min-height:14px;margin:3px 0}
+.help{position:absolute;right:8px;bottom:8px;font-size:9px;background:#fff;border:1px solid #cfd2d8;border-radius:99px;padding:5px 8px;color:#77787d}
+
+/* 팝업 */
+.modal{position:absolute;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:20}
+.mbox{background:#fff;width:82%;padding:12px;border-radius:4px;position:relative;font-size:11px;line-height:1.5}
+.mbox .x{position:absolute;right:4px;top:2px;font-size:10px;color:#a0a1a6;background:none;border:0;padding:2px}
+.mbox .mt{font-weight:700;color:#3a3b40;margin-bottom:4px;font-size:12px}
+.sms{position:absolute;left:8px;right:8px;top:-90px;background:#f7f7f8;border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.25);padding:10px 12px;font-size:11px;z-index:30;transition:top .35s}
+.sms.on{top:8px}
+.sms b{display:block;font-size:10px;color:#8b8c91;margin-bottom:2px}
+
+/* 쉬운 화면 */
+.easy #kiosk{font-size:19px;color:var(--ink)}
+.easy .kbar{padding:16px}.easy .kbar .logo{font-size:20px}.easy .kbar .mini{display:none}
+.easy .ktitle{font-size:24px;margin:8px 0 14px;color:var(--ink)}
+.easy .grid{grid-template-columns:1fr 1fr;gap:10px}
+.easy .tile{font-size:18px;min-height:84px;padding:14px 6px;color:var(--ink);background:#fff;border:2px solid #b9bcc4}
+.easy .tile.ad{display:none}
+.easy .tile.go{grid-column:span 2;background:var(--accent);color:#fff;border-color:var(--accent);font-size:22px;font-weight:800}
+.easy .row{font-size:18px;padding:16px}
+.easy .kbtn{font-size:18px;padding:16px;color:var(--ink)}
+.easy .kbtn.main{font-size:22px;color:#fff;background:var(--accent)}
+.easy .back{font-size:17px;color:var(--ink)}
+.easy .txt{font-size:17px}.easy .txt h4{font-size:18px}
+.easy .field label{font-size:16px;color:var(--ink)}
+.easy .field input,.easy .field select{font-size:20px;padding:12px}
+.easy .chk{font-size:17px;color:var(--ink)}.easy .chk input{width:22px;height:22px}
+.easy .err{font-size:16px}
+.easy .help{font-size:16px;padding:10px 14px}
+.easy .sms{font-size:18px}.easy .sms b{font-size:15px}
+.tile.go{display:none}.easy .tile.go{display:block}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+
+<!-- 0. 안내 -->
+<section class="plain" id="intro">
+  <span class="tag">사회문제론 · 디지털 전환 체험</span>
+  <h1>지금부터 여러분은<br>78세 박순자 님입니다</h1>
+  <p>혼자 사는 기초생활수급자입니다. 올여름 폭염에 전기요금이 걱정입니다. 주민센터에서 "기계로 신청하시면 돼요"라는 말을 들었습니다.</p>
+  <div class="who">
+    <div><b>이름</b>박순자</div>
+    <div><b>생년월일</b>1948년 3월 15일</div>
+    <div><b>휴대폰</b>010-2026-1206 (알뜰폰)</div>
+  </div>
+  <p class="mission">미션: 90초 안에 <u>에너지바우처</u>를 신청하세요.</p>
+  <div class="opts">
+    <label><input type="checkbox" id="optBlur" checked> 노안 (화면이 흐리게 보임)</label>
+    <label><input type="checkbox" id="optTremor" checked> 손 떨림 (누른 곳이 가끔 빗나감)</label>
+  </div>
+  <button class="big" id="startHard">시작하기</button>
+  <p class="note">이 화면은 수업용 가상 화면입니다. 실제 기관이나 서비스와 관계없습니다. 입력한 정보는 어디에도 저장하거나 보내지 않습니다.</p>
+</section>
+
+<!-- 체험 -->
+<section id="play" class="hidden">
+  <div class="hud"><span>남은 시간 <span class="t" id="tLeft">90</span>초</span><span>잘못 누름 <span id="miss">0</span></span></div>
+  <div class="me">박순자 · 1948년 3월 15일생 · 010-2026-1206 (알뜰폰)</div>
+  <div id="kiosk">
+    <div class="kbar"><span class="logo">행복민원 무인신청기</span><span class="mini">2026.12.06 · 접속자 많음</span></div>
+    <div class="sms" id="sms"><b>메시지 · 지금</b>[Web발신] 인증번호 [<span id="code"></span>]를 입력해 주세요. 타인 노출 금지</div>
+
+    <!-- 홈 -->
+    <div class="kbody" data-s="home">
+      <p class="ktitle">원하시는 업무를 선택하십시오</p>
+      <div class="grid">
+        <button class="tile go" data-go="detail">에너지바우처 신청</button>
+        <button class="tile" data-go="wrong" data-msg="통합민원 업무는 상담 창구를 이용하십시오.">통합민원</button>
+        <button class="tile" data-go="list">서비스<br>신청</button>
+        <button class="tile" data-go="wrong" data-msg="모의계산은 소득·재산 정보를 입력해야 합니다. (예상 소요 10분)">모의<br>계산</button>
+        <button class="tile" data-go="wrong" data-msg="조회할 신청 내역이 없습니다.">신청내역<br>조회</button>
+        <button class="tile" data-go="wrong" data-msg="검색어를 입력하십시오. (자음·모음 분리 입력 불가)">복지서비스<br>찾기</button>
+        <button class="tile" data-go="wrong" data-msg="증명서 발급은 수수료가 부과됩니다.">증명서<br>발급</button>
+        <button class="tile" data-go="voucher">바우처<br>관리</button>
+        <button class="tile" data-go="wrong" data-msg="상담 연결 대기 중입니다. 현재 대기 47명.">고객<br>센터</button>
+        <button class="tile ad" data-go="wrong" data-msg="이벤트 기간이 종료되었습니다.">[이벤트] 모바일 전자증명서 앱 설치하고 혜택 받기 ▶</button>
+      </div>
+    </div>
+
+    <!-- 바우처 관리(함정) -->
+    <div class="kbody hidden" data-s="voucher">
+      <button class="back" data-go="home">◀ 이전</button>
+      <p class="ktitle">바우처 관리</p>
+      <div class="row">카드 등록</div><div class="row">잔액 조회</div><div class="row">사용처 조회</div><div class="row">카드 분실 신고</div>
+      <p class="err">※ 신규 신청은 [서비스 신청] 메뉴를 이용하십시오.</p>
+    </div>
+
+    <!-- 서비스 목록 -->
+    <div class="kbody hidden" data-s="list">
+      <button class="back" data-go="home">◀ 이전</button>
+      <p class="ktitle">서비스 신청 · 분야 선택</p>
+      <button class="row cat" style="width:100%" data-acc="a1">생계·소득 <span>＋</span></button>
+      <div id="a1" class="hidden"><div class="row" data-go="wrong" data-msg="생계급여는 주민센터 방문 신청 대상입니다.">기초생활 생계급여</div><div class="row" data-go="wrong" data-msg="이미 수급 중인 서비스입니다.">기초연금</div><div class="row" data-go="wrong" data-msg="긴급복지는 129 상담 후 신청합니다.">긴급복지 생계지원</div></div>
+      <button class="row cat" style="width:100%" data-acc="a2">주거 <span>＋</span></button>
+      <div id="a2" class="hidden"><div class="row" data-go="wrong" data-msg="주거급여 신청은 소득 조사가 필요합니다.">주거급여</div><div class="row" data-go="wrong" data-msg="공고 기간이 아닙니다.">전세임대</div></div>
+      <button class="row cat" style="width:100%" data-acc="a3">교육·문화 <span>＋</span></button>
+      <div id="a3" class="hidden"><div class="row" data-go="wrong" data-msg="2027년 발급 기간이 아닙니다.">문화누리카드</div></div>
+      <button class="row cat" style="width:100%" data-acc="a4">환경·에너지·기타 <span>＋</span></button>
+      <div id="a4" class="hidden"><div class="row" data-go="wrong" data-msg="연탄쿠폰은 연탄 사용 가구만 해당됩니다.">연탄쿠폰</div><div class="row" data-go="detail">에너지바우처</div><div class="row" data-go="wrong" data-msg="효율개선사업은 시공 업체 상담이 필요합니다.">에너지 효율개선</div></div>
+    </div>
+
+    <!-- 상세 -->
+    <div class="kbody hidden" data-s="detail">
+      <button class="back" data-go="list">◀ 이전</button>
+      <p class="ktitle">에너지바우처</p>
+      <div class="txt"><h4>지원 대상</h4>소득기준과 세대원 특성기준을 모두 충족하는 세대. 생계·의료·주거·교육급여 수급 세대 중 노인, 영유아, 장애인, 임산부, 중증·희귀·중증난치질환자, 한부모가족, 소년소녀가정 등을 포함하는 세대.</div>
+      <div class="txt"><h4>지원 내용</h4>전기·도시가스·지역난방·등유·LPG·연탄 구입에 쓰는 바우처. 1인 세대 295,200원 ~ 4인 이상 세대 701,300원 (2026년 기준).</div>
+      <div class="txt"><h4>유의 사항</h4>전년도 수급 세대 중 정보 변동이 없는 세대는 자동 신청됩니다. 대리 신청 시 위임장이 필요합니다. 중복 수혜 제한 사업은 별도 공지를 참고하십시오.</div>
+      <div class="btnrow"><button class="kbtn main" data-go="wrong" data-msg="모의계산은 소득·재산 정보를 입력해야 합니다. (예상 소요 10분)">모의계산 하기</button><button class="kbtn dim" data-go="auth">신청</button></div>
+    </div>
+
+    <!-- 본인인증 -->
+    <div class="kbody hidden" data-s="auth">
+      <button class="back" data-go="detail">◀ 이전</button>
+      <p class="ktitle">본인인증 방법 선택</p>
+      <div class="row" data-go="wrong" data-msg="이 기기에 공동인증서(구 공인인증서)가 없습니다. USB를 연결하십시오.">공동인증서 (구 공인인증서)</div>
+      <div class="row" data-go="wrong" data-msg="금융인증서 비밀번호 5회 오류 시 재발급이 필요합니다. 인증서가 없습니다.">금융인증서</div>
+      <div class="row" data-go="wrong" data-msg="간편인증 앱이 설치되어 있지 않습니다.">간편인증 (민간 인증서 앱)</div>
+      <div class="row" data-go="phone">휴대폰 문자 인증</div>
+    </div>
+
+    <!-- 휴대폰 인증 -->
+    <div class="kbody hidden" data-s="phone">
+      <button class="back" data-go="auth">◀ 이전</button>
+      <p class="ktitle">휴대폰 본인확인</p>
+      <div class="field"><label>생년월일 6자리 (예: 900101)</label><input id="fBirth" inputmode="numeric" maxlength="6"></div>
+      <div class="field"><label>통신사</label><select id="fTel"><option value="">선택</option><option>SKT</option><option>KT</option><option>LG U+</option><option value="m">알뜰폰</option></select></div>
+      <div class="field"><label>휴대폰 번호 ('-' 없이)</label><input id="fPhone" inputmode="numeric" maxlength="11"></div>
+      <div class="chk"><input type="checkbox" id="fAgree0"> 본인확인서비스 이용약관 동의 (필수)</div>
+      <button class="kbtn" style="width:100%;margin:6px 0" id="sendCode">인증번호 받기</button>
+      <div class="field"><label>인증번호 6자리</label><input id="fCode" inputmode="numeric" maxlength="6"></div>
+      <p class="err" id="phoneErr"></p>
+      <button class="kbtn main" style="width:100%" id="checkCode">확인</button>
+    </div>
+
+    <!-- 신청서 -->
+    <div class="kbody hidden" data-s="form">
+      <p class="ktitle">신청서 작성 (2/2)</p>
+      <div class="field"><label>세대원 수</label><select id="fHouse"><option value="">선택</option><option value="1">1인</option><option>2인</option><option>3인</option><option>4인 이상</option></select></div>
+      <div class="chk"><input type="checkbox" class="agree"> 개인정보 수집·이용 동의 (필수)</div>
+      <div class="chk"><input type="checkbox" class="agree"> 고유식별정보 처리 동의 (필수)</div>
+      <div class="chk"><input type="checkbox" class="agree"> 금융정보 등 제공 동의 (필수)</div>
+      <div class="chk"><input type="checkbox"> 마케팅 정보 수신 동의 (선택)</div>
+      <p class="err" id="formErr"></p>
+      <button class="kbtn main" style="width:100%" id="submit">제출</button>
+    </div>
+
+    <button class="help" data-go="wrong" data-msg="직원 호출 중입니다. 현재 창구 1곳 운영, 대기 23명.">직원 호출</button>
+
+    <!-- 팝업 -->
+    <div class="modal hidden" id="modal"><div class="mbox"><button class="x" id="mx">✕</button><p class="mt" id="mt">안내</p><p id="mm"></p><div class="btnrow" id="mbtns"><button class="kbtn" id="mok">확인</button></div></div></div>
+  </div>
+</section>
+
+<!-- 결과 -->
+<section class="plain hidden" id="result">
+  <span class="tag" id="rTag">결과</span>
+  <p class="score" id="rScore"></p>
+  <p id="rSub"></p>
+  <div class="compare hidden" id="rCompare"></div>
+  <h1 style="font-size:20px;margin-top:22px">여러분은 20대입니다.<br>그래도 어려웠다면, 78세에게는?</h1>
+  <div class="stat"><div class="n">약 18%</div>키오스크로 주문·접수를 할 수 있는 노인. 75세 이상은 10% 미만.<div class="src">한국보건사회연구원 노인실태조사(2023), 쿠키뉴스 2025.12.2 보도 인용</div></div>
+  <div class="stat"><div class="n">56.2</div>고령층의 디지털 역량 (일반 국민 = 100). 스마트폰은 있어도 쓰는 능력에서 격차가 남는다.<div class="src">과학기술정보통신부·한국지능정보사회진흥원, 2025 디지털정보격차 실태조사</div></div>
+  <div class="stat"><div class="n">21만 → 53.7만 대</div>키오스크 설치 대수 (2021 → 2023). 기계는 2.5배로 늘었다.<div class="src">한국지능정보사회진흥원 키오스크 정보접근성 현황조사, 쿠키뉴스 2025.12.2 보도 인용</div></div>
+  <div class="stat"><div class="n">295,200원</div>신청하지 못하면 놓치는 1인 세대 에너지바우처 (2026년 기준).<div class="src">복지로, 2026년 에너지바우처 신청 안내</div></div>
+  <div class="stat"><div class="n">"노력하여야 한다"</div>2026년 1월 시행된 디지털포용법은 대체수단 제공을 '의무'가 아닌 '노력'으로 정한다.<div class="src">디지털포용법 제4조</div></div>
+  <button class="big" id="startEasy">쉬운 화면으로 다시 해 보기</button>
+  <button class="big alt" id="again">처음으로</button>
+</section>
+
+</div>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const app=$('#app'), kiosk=$('#kiosk');
+const LIMIT=90;
+let S={}, timer=null, idleTimer=null, smsTimer=null, hardTime=null;
+
+function show(id){['intro','play','result'].forEach(x=>$('#'+x).classList.toggle('hidden',x!==id));window.scrollTo(0,0)}
+function go(s){$$('[data-s]').forEach(e=>e.classList.toggle('hidden',e.dataset.s!==s));S.screen=s;kiosk.scrollTop=0;window.scrollTo(0,0)}
+function setMiss(){$('#miss').textContent=S.miss}
+
+function popup(title,msg,{ok='확인',onOk=null,closeable=true}={}){
+  $('#mt').textContent=title;$('#mm').textContent=msg;$('#mok').textContent=ok;
+  $('#mx').classList.toggle('hidden',!closeable);
+  $('#modal').classList.remove('hidden');
+  S.onOk=onOk;
+}
+function closePop(){$('#modal').classList.add('hidden');const f=S.onOk;S.onOk=null;f&&f()}
+$('#mok').onclick=closePop;$('#mx').onclick=closePop;
+
+function start(mode){
+  S={mode,miss:0,left:LIMIT,t0:Date.now(),code:null,cool:0,done:false,
+     blur:mode==='hard'&&$('#optBlur').checked, tremor:mode==='hard'&&$('#optTremor').checked};
+  app.classList.toggle('hard',S.blur);app.classList.toggle('easy',mode==='easy');
+  $$('#kiosk input').forEach(i=>i.type==='checkbox'?i.checked=false:i.value='');
+  $$('#kiosk select').forEach(s=>s.value='');
+  $$('[id^=a]').forEach(a=>{if(/^a\d$/.test(a.id))a.classList.add('hidden')});
+  $('#phoneErr').textContent='';$('#formErr').textContent='';$('#sms').classList.remove('on');
+  setMiss();$('#tLeft').textContent=LIMIT;$('#tLeft').classList.remove('low');
+  show('play');go('home');$('#modal').classList.add('hidden');
+  clearInterval(timer);clearTimeout(idleTimer);clearTimeout(smsTimer);
+  timer=setInterval(tick,1000);
+  if(mode==='hard'){
+    popup('[공지] 시스템 점검 안내','12월 7일(일) 02:00~06:00 서비스가 중단됩니다. 이용에 참고하시기 바랍니다. 오늘 하루 보지 않기 □',{ok:'닫기'});
+  }
+}
+function tick(){
+  S.left--;$('#tLeft').textContent=S.left;
+  if(S.left<=15)$('#tLeft').classList.add('low');
+  if(S.mode==='hard'&&S.left===45&&!S.done){
+    popup('세션 만료 안내','장시간 사용하지 않아 8초 후 처음 화면으로 돌아갑니다. 계속하시려면 연장을 누르십시오.',{ok:'연장',closeable:false,onOk:()=>clearTimeout(idleTimer)});
+    idleTimer=setTimeout(()=>{$('#modal').classList.add('hidden');S.onOk=null;go('home');popup('안내','처음 화면으로 돌아왔습니다.')},8000);
+  }
+  if(S.left<=0)finish(false);
+}
+function finish(ok){
+  clearInterval(timer);clearTimeout(idleTimer);S.done=true;
+  const sec=Math.round((Date.now()-S.t0)/1000);
+  $('#rTag').textContent=S.mode==='easy'?'쉬운 화면 결과':'결과';
+  $('#rScore').textContent=ok?`신청 성공 · ${sec}초`:'시간 초과';
+  $('#rSub').textContent=ok?`잘못 누른 횟수 ${S.miss}번.`:`박순자 님은 이번 겨울 에너지바우처를 받지 못했습니다. 잘못 누른 횟수 ${S.miss}번.`;
+  if(S.mode==='hard')hardTime=ok?sec:null;
+  const c=$('#rCompare');
+  if(S.mode==='easy'){c.classList.remove('hidden');c.textContent=`어려운 화면: ${hardTime?hardTime+'초':'실패'} → 쉬운 화면: ${ok?sec+'초':'실패'}. 사람은 같고, 화면만 바뀌었습니다.`}
+  else c.classList.add('hidden');
+  $('#startEasy').textContent=S.mode==='easy'?'어려운 화면으로 다시 해 보기':'쉬운 화면으로 다시 해 보기';
+  $('#startEasy').dataset.next=S.mode==='easy'?'hard':'easy';
+  app.classList.remove('hard','easy');
+  show('result');
+}
+
+// 손 떨림: 누른 곳이 가끔 빗나감
+kiosk.addEventListener('click',e=>{
+  if(!S.tremor||!e.isTrusted)return;
+  if(e.target.closest('input,select'))return;
+  if(Math.random()>0.6)return;
+  const R=38,x=e.clientX+(Math.random()*2-1)*R,y=e.clientY+(Math.random()*2-1)*R;
+  const t=document.elementFromPoint(x,y);
+  if(t&&t!==e.target&&kiosk.contains(t)){e.preventDefault();e.stopPropagation();S.miss++;setMiss();t.click()}
+},true);
+
+// 화면 이동
+kiosk.addEventListener('click',e=>{
+  const acc=e.target.closest('[data-acc]');
+  if(acc){$('#'+acc.dataset.acc).classList.toggle('hidden');return}
+  const el=e.target.closest('[data-go]');if(!el)return;
+  if(el.dataset.go==='wrong'){S.miss++;setMiss();popup('안내',el.dataset.msg);return}
+  go(el.dataset.go);
+});
+
+// 휴대폰 인증
+$('#sendCode').onclick=()=>{
+  const err=$('#phoneErr');
+  if(S.cool>Date.now()){err.textContent=`${Math.ceil((S.cool-Date.now())/1000)}초 후 다시 요청할 수 있습니다.`;return}
+  if($('#fBirth').value!=='480315'){err.textContent='생년월일을 확인하십시오.';S.miss++;setMiss();return}
+  if($('#fTel').value!=='m'){err.textContent='가입하신 통신사 정보와 일치하지 않습니다.';S.miss++;setMiss();return}
+  if($('#fPhone').value.replace(/\D/g,'')!=='01020261206'){err.textContent='휴대폰 번호를 확인하십시오.';S.miss++;setMiss();return}
+  if(!$('#fAgree0').checked){err.textContent='필수 약관에 동의하십시오.';S.miss++;setMiss();return}
+  err.textContent='인증번호를 보냈습니다.';
+  S.code=String(Math.floor(100000+Math.random()*900000));$('#code').textContent=S.code;
+  S.cool=Date.now()+(S.mode==='hard'?20000:0);
+  clearTimeout(smsTimer);
+  smsTimer=setTimeout(()=>{$('#sms').classList.add('on');
+    if(S.mode==='hard')smsTimer=setTimeout(()=>$('#sms').classList.remove('on'),3500);
+  },S.mode==='hard'?1800:300);
+};
+$('#checkCode').onclick=()=>{
+  if(S.code&&$('#fCode').value===S.code){$('#sms').classList.remove('on');go('form')}
+  else{$('#phoneErr').textContent='인증번호가 일치하지 않습니다. 다시 요청하십시오.';S.code=null;S.miss++;setMiss()}
+};
+$('#submit').onclick=()=>{
+  const allAgree=$$('.agree').every(c=>c.checked);
+  if(!$('#fHouse').value){$('#formErr').textContent='세대원 수를 선택하십시오.';S.miss++;setMiss();return}
+  if(!allAgree){$('#formErr').textContent='필수 항목에 모두 동의하십시오.';S.miss++;setMiss();return}
+  finish(true);
+};
+
+$('#startHard').onclick=()=>start('hard');
+$('#startEasy').onclick=e=>start(e.currentTarget.dataset.next||'easy');
+$('#again').onclick=()=>show('intro');
+</script>
+</body>
+</html>
