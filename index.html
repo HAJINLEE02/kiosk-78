@@ -38,7 +38,7 @@ button{font:inherit;cursor:pointer}
 .hud .t.low{color:#ff6b5e}
 .me{position:sticky;top:42px;z-index:49;background:#fff6d6;color:#5a4a00;font-size:12.5px;padding:6px 14px;border-bottom:1px solid #eadb9a}
 
-/* 무인 신청기 화면 */
+/* 무인 접수기 화면 */
 #kiosk{min-height:calc(100vh - 72px);font-size:11px;color:#55565c;position:relative}
 .hard #kiosk{filter:blur(1.1px) contrast(.82);animation:shake .22s infinite}
 @keyframes shake{0%{transform:translate(0,0)}25%{transform:translate(.6px,-.5px)}50%{transform:translate(-.5px,.6px)}75%{transform:translate(.5px,.4px)}}
@@ -96,6 +96,11 @@ button{font:inherit;cursor:pointer}
 .easy .help{font-size:16px;padding:10px 14px}
 .easy .sms{font-size:18px}.easy .sms b{font-size:15px}
 .tile.go{display:none}.easy .tile.go{display:block}
+.easy .tile:not(.go){display:none}
+.easy [data-s="idmethod"] .row[data-go="wrong"]{display:none}
+.easy [data-s="confirm"] .kbtn.dim{background:var(--accent);color:#fff;border-color:var(--accent);font-size:22px}
+.easy [data-s="confirm"] .kbtn.main{background:#fff;color:var(--ink);font-size:18px}
+.easy .help{display:none}
 </style>
 </head>
 <body>
@@ -105,115 +110,100 @@ button{font:inherit;cursor:pointer}
 <section class="plain" id="intro">
   <span class="tag">사회문제론 · 디지털 전환 체험</span>
   <h1>지금부터 여러분은<br>78세 박순자 님입니다</h1>
-  <p>혼자 사는 기초생활수급자입니다. 올여름 폭염에 전기요금이 걱정입니다. 주민센터에서 "기계로 신청하시면 돼요"라는 말을 들었습니다.</p>
+  <p>혼자 삽니다. 오늘 오전 10시 30분에 대학병원 내과 진료 예약이 있어 혼자 왔습니다. 접수 창구 앞에는 "무인 접수기를 이용해 주세요"라는 안내판이 서 있습니다.</p>
   <div class="who">
     <div><b>이름</b>박순자</div>
-    <div><b>생년월일</b>1948년 3월 15일</div>
-    <div><b>휴대폰</b>010-2026-1206 (알뜰폰)</div>
+    <div><b>주민번호</b>480315-2******</div>
+    <div><b>예약</b>내과 오전 10:30</div>
+    <div><b>진료카드</b>집에 두고 옴</div>
   </div>
-  <p class="mission">미션: 90초 안에 <u>에너지바우처</u>를 신청하세요.</p>
+  <p class="mission">미션: 90초 안에 <u>내과 예약 도착 확인(접수)</u>을 하고 대기번호를 받으세요.</p>
   <div class="opts">
     <label><input type="checkbox" id="optBlur" checked> 노안 (화면이 흐리게 보임)</label>
     <label><input type="checkbox" id="optTremor" checked> 손 떨림 (누른 곳이 가끔 빗나감)</label>
   </div>
   <button class="big" id="startHard">시작하기</button>
-  <p class="note">이 화면은 수업용 가상 화면입니다. 실제 기관이나 서비스와 관계없습니다. 입력한 정보는 어디에도 저장하거나 보내지 않습니다.</p>
+  <p class="note">이 화면은 수업용 가상 화면입니다. 실제 병원이나 기관과 관계없습니다. 입력한 정보는 어디에도 저장하거나 보내지 않습니다.</p>
 </section>
 
 <!-- 체험 -->
 <section id="play" class="hidden">
   <div class="hud"><span>남은 시간 <span class="t" id="tLeft">90</span>초</span><span>잘못 누름 <span id="miss">0</span></span></div>
-  <div class="me">박순자 · 1948년 3월 15일생 · 010-2026-1206 (알뜰폰)</div>
+  <div class="me">박순자 · 480315-2****** · 내과 10:30 예약 · 진료카드 없음</div>
   <div id="kiosk">
-    <div class="kbar"><span class="logo">행복민원 무인신청기</span><span class="mini">2026.12.06 · 접속자 많음</span></div>
-    <div class="sms" id="sms"><b>메시지 · 지금</b>[Web발신] 인증번호 [<span id="code"></span>]를 입력해 주세요. 타인 노출 금지</div>
+    <div class="kbar"><span class="logo">○○대학교병원 무인 접수·수납</span><span class="mini">KIOSK 07 · 대기 많음</span></div>
 
     <!-- 홈 -->
     <div class="kbody" data-s="home">
       <p class="ktitle">원하시는 업무를 선택하십시오</p>
       <div class="grid">
-        <button class="tile go" data-go="detail">에너지바우처 신청</button>
-        <button class="tile" data-go="wrong" data-msg="통합민원 업무는 상담 창구를 이용하십시오.">통합민원</button>
-        <button class="tile" data-go="list">서비스<br>신청</button>
-        <button class="tile" data-go="wrong" data-msg="모의계산은 소득·재산 정보를 입력해야 합니다. (예상 소요 10분)">모의<br>계산</button>
-        <button class="tile" data-go="wrong" data-msg="조회할 신청 내역이 없습니다.">신청내역<br>조회</button>
-        <button class="tile" data-go="wrong" data-msg="검색어를 입력하십시오. (자음·모음 분리 입력 불가)">복지서비스<br>찾기</button>
-        <button class="tile" data-go="wrong" data-msg="증명서 발급은 수수료가 부과됩니다.">증명서<br>발급</button>
-        <button class="tile" data-go="voucher">바우처<br>관리</button>
-        <button class="tile" data-go="wrong" data-msg="상담 연결 대기 중입니다. 현재 대기 47명.">고객<br>센터</button>
-        <button class="tile ad" data-go="wrong" data-msg="이벤트 기간이 종료되었습니다.">[이벤트] 모바일 전자증명서 앱 설치하고 혜택 받기 ▶</button>
+        <button class="tile go" data-go="idmethod">예약하고 오셨나요?<br>도착 확인</button>
+        <button class="tile" data-go="wrong" data-msg="초진(처음 오신 분) 접수는 원무과 창구에서 진료의뢰서를 제출하셔야 합니다.">초진<br>접수</button>
+        <button class="tile" data-go="wrong" data-msg="당일 접수는 예약이 없는 환자만 가능합니다. 예약 환자는 [예약 도착확인]을 선택하십시오.">당일<br>접수</button>
+        <button class="tile" data-go="idmethod">예약<br>도착확인</button>
+        <button class="tile" data-go="wrong" data-msg="수납할 진료비가 없습니다. 진료 후 이용하십시오.">진료비<br>수납</button>
+        <button class="tile" data-go="wrong" data-msg="처방전은 진료 후 발급됩니다.">처방전<br>발급</button>
+        <button class="tile" data-go="wrong" data-msg="증명서 발급은 본인 인증 후 수수료가 부과됩니다.">제증명<br>발급</button>
+        <button class="tile" data-go="wrong" data-msg="주차 정산은 출구 정산기를 이용하십시오.">주차<br>정산</button>
+        <button class="tile" data-go="wrong" data-msg="Please select your language. 请选择语言。">Language<br>言語</button>
+        <button class="tile ad" data-go="wrong" data-msg="앱을 설치하면 대기 없이 모바일로 접수할 수 있습니다. (스토어로 이동합니다)">[알림] 병원 앱으로 접수하면 더 빠릅니다 ▶ 앱 설치</button>
       </div>
     </div>
 
-    <!-- 바우처 관리(함정) -->
-    <div class="kbody hidden" data-s="voucher">
-      <button class="back" data-go="home">◀ 이전</button>
-      <p class="ktitle">바우처 관리</p>
-      <div class="row">카드 등록</div><div class="row">잔액 조회</div><div class="row">사용처 조회</div><div class="row">카드 분실 신고</div>
-      <p class="err">※ 신규 신청은 [서비스 신청] 메뉴를 이용하십시오.</p>
+    <!-- 본인 확인 방법 -->
+    <div class="kbody hidden" data-s="idmethod">
+      <button class="back" data-go="home">◀ 처음으로</button>
+      <p class="ktitle">본인 확인 방법을 선택하십시오</p>
+      <div class="row" data-go="wrong" data-msg="진료카드를 카드 투입구에 넣어 주십시오. (카드가 인식되지 않습니다)">진료카드 넣기</div>
+      <div class="row" data-go="wrong" data-msg="예약 안내 문자의 바코드를 스캐너에 대 주십시오. (스캐너가 바코드를 찾지 못했습니다)">예약 문자 바코드 스캔</div>
+      <div class="row" data-go="wrong" data-msg="모바일 진료카드는 병원 앱 로그인 후 사용할 수 있습니다.">모바일 진료카드(QR)</div>
+      <div class="row" data-go="rrn">주민등록번호 입력</div>
     </div>
 
-    <!-- 서비스 목록 -->
-    <div class="kbody hidden" data-s="list">
-      <button class="back" data-go="home">◀ 이전</button>
-      <p class="ktitle">서비스 신청 · 분야 선택</p>
-      <button class="row cat" style="width:100%" data-acc="a1">생계·소득 <span>＋</span></button>
-      <div id="a1" class="hidden"><div class="row" data-go="wrong" data-msg="생계급여는 주민센터 방문 신청 대상입니다.">기초생활 생계급여</div><div class="row" data-go="wrong" data-msg="이미 수급 중인 서비스입니다.">기초연금</div><div class="row" data-go="wrong" data-msg="긴급복지는 129 상담 후 신청합니다.">긴급복지 생계지원</div></div>
-      <button class="row cat" style="width:100%" data-acc="a2">주거 <span>＋</span></button>
-      <div id="a2" class="hidden"><div class="row" data-go="wrong" data-msg="주거급여 신청은 소득 조사가 필요합니다.">주거급여</div><div class="row" data-go="wrong" data-msg="공고 기간이 아닙니다.">전세임대</div></div>
-      <button class="row cat" style="width:100%" data-acc="a3">교육·문화 <span>＋</span></button>
-      <div id="a3" class="hidden"><div class="row" data-go="wrong" data-msg="2027년 발급 기간이 아닙니다.">문화누리카드</div></div>
-      <button class="row cat" style="width:100%" data-acc="a4">환경·에너지·기타 <span>＋</span></button>
-      <div id="a4" class="hidden"><div class="row" data-go="wrong" data-msg="연탄쿠폰은 연탄 사용 가구만 해당됩니다.">연탄쿠폰</div><div class="row" data-go="detail">에너지바우처</div><div class="row" data-go="wrong" data-msg="효율개선사업은 시공 업체 상담이 필요합니다.">에너지 효율개선</div></div>
+    <!-- 주민번호 입력 -->
+    <div class="kbody hidden" data-s="rrn">
+      <button class="back" data-go="idmethod">◀ 이전</button>
+      <p class="ktitle">주민등록번호를 입력하십시오</p>
+      <div class="field"><label>앞 6자리 (생년월일)</label><input id="fFront" inputmode="numeric" maxlength="6"></div>
+      <div class="field"><label>뒤 첫째 자리</label><input id="fBack" inputmode="numeric" maxlength="1" style="width:30%"></div>
+      <div class="chk"><input type="checkbox" id="fAgree0"> 개인정보 조회 동의 (필수)</div>
+      <p class="err" id="rrnErr"></p>
+      <button class="kbtn main" style="width:100%" id="rrnOk">조회</button>
     </div>
 
-    <!-- 상세 -->
-    <div class="kbody hidden" data-s="detail">
-      <button class="back" data-go="list">◀ 이전</button>
-      <p class="ktitle">에너지바우처</p>
-      <div class="txt"><h4>지원 대상</h4>소득기준과 세대원 특성기준을 모두 충족하는 세대. 생계·의료·주거·교육급여 수급 세대 중 노인, 영유아, 장애인, 임산부, 중증·희귀·중증난치질환자, 한부모가족, 소년소녀가정 등을 포함하는 세대.</div>
-      <div class="txt"><h4>지원 내용</h4>전기·도시가스·지역난방·등유·LPG·연탄 구입에 쓰는 바우처. 1인 세대 295,200원 ~ 4인 이상 세대 701,300원 (2026년 기준).</div>
-      <div class="txt"><h4>유의 사항</h4>전년도 수급 세대 중 정보 변동이 없는 세대는 자동 신청됩니다. 대리 신청 시 위임장이 필요합니다. 중복 수혜 제한 사업은 별도 공지를 참고하십시오.</div>
-      <div class="btnrow"><button class="kbtn main" data-go="wrong" data-msg="모의계산은 소득·재산 정보를 입력해야 합니다. (예상 소요 10분)">모의계산 하기</button><button class="kbtn dim" data-go="auth">신청</button></div>
+    <!-- 본인 맞는지 -->
+    <div class="kbody hidden" data-s="confirm">
+      <p class="ktitle">아래 환자가 맞습니까?</p>
+      <div class="txt"><h4>박*자 님</h4>1948-03-** · 여</div>
+      <div class="btnrow"><button class="kbtn main" data-go="wrong" data-msg="다른 환자 정보가 조회되었습니다. 처음부터 다시 조회하십시오." data-reset="rrn">아니오</button><button class="kbtn dim" data-go="appts">예</button></div>
     </div>
 
-    <!-- 본인인증 -->
-    <div class="kbody hidden" data-s="auth">
-      <button class="back" data-go="detail">◀ 이전</button>
-      <p class="ktitle">본인인증 방법 선택</p>
-      <div class="row" data-go="wrong" data-msg="이 기기에 공동인증서(구 공인인증서)가 없습니다. USB를 연결하십시오.">공동인증서 (구 공인인증서)</div>
-      <div class="row" data-go="wrong" data-msg="금융인증서 비밀번호 5회 오류 시 재발급이 필요합니다. 인증서가 없습니다.">금융인증서</div>
-      <div class="row" data-go="wrong" data-msg="간편인증 앱이 설치되어 있지 않습니다.">간편인증 (민간 인증서 앱)</div>
-      <div class="row" data-go="phone">휴대폰 문자 인증</div>
+    <!-- 예약 목록 -->
+    <div class="kbody hidden" data-s="appts">
+      <p class="ktitle">오늘 예약 내역 (3건)</p>
+      <div class="row" data-go="wrong" data-msg="안과 진료 시간(14:00)이 아닙니다. 진료 1시간 전부터 도착 확인할 수 있습니다.">안과 · 14:00 · 이○○ 교수 <span>선택</span></div>
+      <div class="row" data-go="wrong" data-msg="검사 예약은 2층 채혈실 앞 번호표를 뽑으십시오.">진단검사 · 10:00 · 채혈 <span>선택</span></div>
+      <div class="row" data-go="insure">내과 · 10:30 · 김○○ 교수 <span>선택</span></div>
     </div>
 
-    <!-- 휴대폰 인증 -->
-    <div class="kbody hidden" data-s="phone">
-      <button class="back" data-go="auth">◀ 이전</button>
-      <p class="ktitle">휴대폰 본인확인</p>
-      <div class="field"><label>생년월일 6자리 (예: 900101)</label><input id="fBirth" inputmode="numeric" maxlength="6"></div>
-      <div class="field"><label>통신사</label><select id="fTel"><option value="">선택</option><option>SKT</option><option>KT</option><option>LG U+</option><option value="m">알뜰폰</option></select></div>
-      <div class="field"><label>휴대폰 번호 ('-' 없이)</label><input id="fPhone" inputmode="numeric" maxlength="11"></div>
-      <div class="chk"><input type="checkbox" id="fAgree0"> 본인확인서비스 이용약관 동의 (필수)</div>
-      <button class="kbtn" style="width:100%;margin:6px 0" id="sendCode">인증번호 받기</button>
-      <div class="field"><label>인증번호 6자리</label><input id="fCode" inputmode="numeric" maxlength="6"></div>
-      <p class="err" id="phoneErr"></p>
-      <button class="kbtn main" style="width:100%" id="checkCode">확인</button>
+    <!-- 자격 조회 -->
+    <div class="kbody hidden" data-s="insure">
+      <p class="ktitle">건강보험 자격을 조회하고 있습니다</p>
+      <div class="txt" id="spin">잠시만 기다려 주십시오… <b id="spinDots"></b></div>
     </div>
 
-    <!-- 신청서 -->
+    <!-- 동의 -->
     <div class="kbody hidden" data-s="form">
-      <p class="ktitle">신청서 작성 (2/2)</p>
-      <div class="field"><label>세대원 수</label><select id="fHouse"><option value="">선택</option><option value="1">1인</option><option>2인</option><option>3인</option><option>4인 이상</option></select></div>
+      <p class="ktitle">접수 전 확인 (2/2)</p>
+      <div class="field"><label>진료비 결제 방법</label><select id="fPay"><option value="">선택</option><option value="1">진료 후 수납</option><option value="2">후불 간편결제 등록</option></select></div>
       <div class="chk"><input type="checkbox" class="agree"> 개인정보 수집·이용 동의 (필수)</div>
-      <div class="chk"><input type="checkbox" class="agree"> 고유식별정보 처리 동의 (필수)</div>
-      <div class="chk"><input type="checkbox" class="agree"> 금융정보 등 제공 동의 (필수)</div>
-      <div class="chk"><input type="checkbox"> 마케팅 정보 수신 동의 (선택)</div>
+      <div class="chk"><input type="checkbox" class="agree"> 민감정보(건강정보) 처리 동의 (필수)</div>
+      <div class="chk"><input type="checkbox"> 진료 안내 알림톡 수신 (선택)</div>
       <p class="err" id="formErr"></p>
-      <button class="kbtn main" style="width:100%" id="submit">제출</button>
+      <button class="kbtn main" style="width:100%" id="submit">접수</button>
     </div>
 
-    <button class="help" data-go="wrong" data-msg="직원 호출 중입니다. 현재 창구 1곳 운영, 대기 23명.">직원 호출</button>
+    <button class="help" data-go="wrong" data-msg="직원을 호출했습니다. 현재 원무과 창구 대기 23명. 잠시 기다려 주십시오.">직원 호출</button>
 
     <!-- 팝업 -->
     <div class="modal hidden" id="modal"><div class="mbox"><button class="x" id="mx">✕</button><p class="mt" id="mt">안내</p><p id="mm"></p><div class="btnrow" id="mbtns"><button class="kbtn" id="mok">확인</button></div></div></div>
@@ -226,12 +216,13 @@ button{font:inherit;cursor:pointer}
   <p class="score" id="rScore"></p>
   <p id="rSub"></p>
   <div class="compare hidden" id="rCompare"></div>
+  <div class="compare">복지 신청은 정부가 대신 해 주는 쪽으로 가고 있습니다(2027년부터 신청 간주·직권 신청 확대). 하지만 <b>병원·은행·식당의 키오스크 앞에서는 아무도 대신해 주지 않습니다.</b></div>
   <h1 style="font-size:20px;margin-top:22px">여러분은 20대입니다.<br>그래도 어려웠다면, 78세에게는?</h1>
   <div class="stat"><div class="n">약 18%</div>키오스크로 주문·접수를 할 수 있는 노인. 75세 이상은 10% 미만.<div class="src">한국보건사회연구원 노인실태조사(2023), 쿠키뉴스 2025.12.2 보도 인용</div></div>
-  <div class="stat"><div class="n">56.2</div>고령층의 디지털 역량 (일반 국민 = 100). 스마트폰은 있어도 쓰는 능력에서 격차가 남는다.<div class="src">과학기술정보통신부·한국지능정보사회진흥원, 2025 디지털정보격차 실태조사</div></div>
+  <div class="stat"><div class="n">54.2% vs 74.5%</div>키오스크 활동률: 고령층 vs 일반 국민.<div class="src">과학기술정보통신부·한국지능정보사회진흥원, 2025 디지털정보격차 실태조사</div></div>
   <div class="stat"><div class="n">21만 → 53.7만 대</div>키오스크 설치 대수 (2021 → 2023). 기계는 2.5배로 늘었다.<div class="src">한국지능정보사회진흥원 키오스크 정보접근성 현황조사, 쿠키뉴스 2025.12.2 보도 인용</div></div>
-  <div class="stat"><div class="n">295,200원</div>신청하지 못하면 놓치는 1인 세대 에너지바우처 (2026년 기준).<div class="src">복지로, 2026년 에너지바우처 신청 안내</div></div>
-  <div class="stat"><div class="n">"노력하여야 한다"</div>2026년 1월 시행된 디지털포용법은 대체수단 제공을 '의무'가 아닌 '노력'으로 정한다.<div class="src">디지털포용법 제4조</div></div>
+  <div class="stat"><div class="n">56.2</div>고령층의 디지털 역량 (일반 국민 = 100). 스마트폰은 있어도 쓰는 능력에서 격차가 남는다.<div class="src">과학기술정보통신부·한국지능정보사회진흥원, 2025 디지털정보격차 실태조사(보도 인용)</div></div>
+  <div class="stat"><div class="n">"노력하여야 한다"</div>2026년 1월 시행된 디지털포용법은 대체수단(사람 창구 등) 제공을 '의무'가 아닌 '노력'으로 정한다. 키오스크 사업자의 접근성 의무(제20조)는 규모별로 3개월~1년 계도 기간을 둔다.<div class="src">디지털포용법 제4조·제20조·제37조</div></div>
   <button class="big" id="startEasy">쉬운 화면으로 다시 해 보기</button>
   <button class="big alt" id="again">처음으로</button>
 </section>
@@ -241,52 +232,54 @@ button{font:inherit;cursor:pointer}
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const app=$('#app'), kiosk=$('#kiosk');
 const LIMIT=90;
-let S={}, timer=null, idleTimer=null, smsTimer=null, hardTime=null;
+let S={}, timer=null, idleTimer=null, spinTimer=null, hardTime=null;
 
 function show(id){['intro','play','result'].forEach(x=>$('#'+x).classList.toggle('hidden',x!==id));window.scrollTo(0,0)}
-function go(s){$$('[data-s]').forEach(e=>e.classList.toggle('hidden',e.dataset.s!==s));S.screen=s;kiosk.scrollTop=0;window.scrollTo(0,0)}
+function go(s){
+  $$('[data-s]').forEach(e=>e.classList.toggle('hidden',e.dataset.s!==s));S.screen=s;window.scrollTo(0,0);
+  if(s==='insure'){ // 자격 조회: 어려운 화면은 오래 기다리고 한 번 실패한다
+    clearTimeout(spinTimer); let k=0; const dots=()=>{$('#spinDots').textContent='●'.repeat(k++%4)};
+    const iv=setInterval(dots,400);
+    if(S.mode==='hard'&&!S.insureFailed){spinTimer=setTimeout(()=>{clearInterval(iv);S.insureFailed=true;popup('조회 실패','건강보험 자격 조회 시간이 초과되었습니다. 다시 시도하십시오.',{ok:'다시 시도',onOk:()=>go('insure')})},4000)}
+    else spinTimer=setTimeout(()=>{clearInterval(iv);go('form')},S.mode==='hard'?2500:600);
+  }
+}
 function setMiss(){$('#miss').textContent=S.miss}
-
 function popup(title,msg,{ok='확인',onOk=null,closeable=true}={}){
   $('#mt').textContent=title;$('#mm').textContent=msg;$('#mok').textContent=ok;
-  $('#mx').classList.toggle('hidden',!closeable);
-  $('#modal').classList.remove('hidden');
-  S.onOk=onOk;
+  $('#mx').classList.toggle('hidden',!closeable);$('#modal').classList.remove('hidden');S.onOk=onOk;
 }
 function closePop(){$('#modal').classList.add('hidden');const f=S.onOk;S.onOk=null;f&&f()}
 $('#mok').onclick=closePop;$('#mx').onclick=closePop;
 
 function start(mode){
-  S={mode,miss:0,left:LIMIT,t0:Date.now(),code:null,cool:0,done:false,
+  S={mode,miss:0,left:LIMIT,t0:Date.now(),done:false,insureFailed:false,
      blur:mode==='hard'&&$('#optBlur').checked, tremor:mode==='hard'&&$('#optTremor').checked};
   app.classList.toggle('hard',S.blur);app.classList.toggle('easy',mode==='easy');
   $$('#kiosk input').forEach(i=>i.type==='checkbox'?i.checked=false:i.value='');
   $$('#kiosk select').forEach(s=>s.value='');
-  $$('[id^=a]').forEach(a=>{if(/^a\d$/.test(a.id))a.classList.add('hidden')});
-  $('#phoneErr').textContent='';$('#formErr').textContent='';$('#sms').classList.remove('on');
+  $('#rrnErr').textContent='';$('#formErr').textContent='';
   setMiss();$('#tLeft').textContent=LIMIT;$('#tLeft').classList.remove('low');
   show('play');go('home');$('#modal').classList.add('hidden');
-  clearInterval(timer);clearTimeout(idleTimer);clearTimeout(smsTimer);
+  clearInterval(timer);clearTimeout(idleTimer);clearTimeout(spinTimer);
   timer=setInterval(tick,1000);
-  if(mode==='hard'){
-    popup('[공지] 시스템 점검 안내','12월 7일(일) 02:00~06:00 서비스가 중단됩니다. 이용에 참고하시기 바랍니다. 오늘 하루 보지 않기 □',{ok:'닫기'});
-  }
+  if(mode==='hard')popup('[안내] 독감 예방접종','65세 이상 무료 독감 예방접종은 1층 예방접종실에서 받으십시오. 접수기에서는 예방접종을 접수할 수 없습니다. 오늘 하루 보지 않기 □',{ok:'닫기'});
 }
 function tick(){
   S.left--;$('#tLeft').textContent=S.left;
   if(S.left<=15)$('#tLeft').classList.add('low');
   if(S.mode==='hard'&&S.left===45&&!S.done){
-    popup('세션 만료 안내','장시간 사용하지 않아 8초 후 처음 화면으로 돌아갑니다. 계속하시려면 연장을 누르십시오.',{ok:'연장',closeable:false,onOk:()=>clearTimeout(idleTimer)});
+    popup('화면 시간 초과 안내','입력이 없어 8초 후 처음 화면으로 돌아갑니다. 계속하시려면 연장을 누르십시오.',{ok:'연장',closeable:false,onOk:()=>clearTimeout(idleTimer)});
     idleTimer=setTimeout(()=>{$('#modal').classList.add('hidden');S.onOk=null;go('home');popup('안내','처음 화면으로 돌아왔습니다.')},8000);
   }
   if(S.left<=0)finish(false);
 }
 function finish(ok){
-  clearInterval(timer);clearTimeout(idleTimer);S.done=true;
+  clearInterval(timer);clearTimeout(idleTimer);clearTimeout(spinTimer);S.done=true;
   const sec=Math.round((Date.now()-S.t0)/1000);
   $('#rTag').textContent=S.mode==='easy'?'쉬운 화면 결과':'결과';
-  $('#rScore').textContent=ok?`신청 성공 · ${sec}초`:'시간 초과';
-  $('#rSub').textContent=ok?`잘못 누른 횟수 ${S.miss}번.`:`박순자 님은 이번 겨울 에너지바우처를 받지 못했습니다. 잘못 누른 횟수 ${S.miss}번.`;
+  $('#rScore').textContent=ok?`접수 완료 · ${sec}초`:'시간 초과';
+  $('#rSub').textContent=ok?`대기번호 B-047 · 내과 2층. 잘못 누른 횟수 ${S.miss}번.`:`박순자 님은 10시 30분 진료에 늦었습니다. 창구에는 23명이 기다리고 있습니다. 잘못 누른 횟수 ${S.miss}번.`;
   if(S.mode==='hard')hardTime=ok?sec:null;
   const c=$('#rCompare');
   if(S.mode==='easy'){c.classList.remove('hidden');c.textContent=`어려운 화면: ${hardTime?hardTime+'초':'실패'} → 쉬운 화면: ${ok?sec+'초':'실패'}. 사람은 같고, 화면만 바뀌었습니다.`}
@@ -309,40 +302,23 @@ kiosk.addEventListener('click',e=>{
 
 // 화면 이동
 kiosk.addEventListener('click',e=>{
-  const acc=e.target.closest('[data-acc]');
-  if(acc){$('#'+acc.dataset.acc).classList.toggle('hidden');return}
   const el=e.target.closest('[data-go]');if(!el)return;
-  if(el.dataset.go==='wrong'){S.miss++;setMiss();popup('안내',el.dataset.msg);return}
+  if(el.dataset.go==='wrong'){S.miss++;setMiss();const r=el.dataset.reset;popup('안내',el.dataset.msg,{onOk:r?()=>{$('#fFront').value='';$('#fBack').value='';$('#fAgree0').checked=false;go(r)}:null});return}
   go(el.dataset.go);
 });
 
-// 휴대폰 인증
-$('#sendCode').onclick=()=>{
-  const err=$('#phoneErr');
-  if(S.cool>Date.now()){err.textContent=`${Math.ceil((S.cool-Date.now())/1000)}초 후 다시 요청할 수 있습니다.`;return}
-  if($('#fBirth').value!=='480315'){err.textContent='생년월일을 확인하십시오.';S.miss++;setMiss();return}
-  if($('#fTel').value!=='m'){err.textContent='가입하신 통신사 정보와 일치하지 않습니다.';S.miss++;setMiss();return}
-  if($('#fPhone').value.replace(/\D/g,'')!=='01020261206'){err.textContent='휴대폰 번호를 확인하십시오.';S.miss++;setMiss();return}
-  if(!$('#fAgree0').checked){err.textContent='필수 약관에 동의하십시오.';S.miss++;setMiss();return}
-  err.textContent='인증번호를 보냈습니다.';
-  S.code=String(Math.floor(100000+Math.random()*900000));$('#code').textContent=S.code;
-  S.cool=Date.now()+(S.mode==='hard'?20000:0);
-  clearTimeout(smsTimer);
-  smsTimer=setTimeout(()=>{$('#sms').classList.add('on');
-    if(S.mode==='hard')smsTimer=setTimeout(()=>$('#sms').classList.remove('on'),3500);
-  },S.mode==='hard'?1800:300);
-};
-$('#checkCode').onclick=()=>{
-  if(S.code&&$('#fCode').value===S.code){$('#sms').classList.remove('on');go('form')}
-  else{$('#phoneErr').textContent='인증번호가 일치하지 않습니다. 다시 요청하십시오.';S.code=null;S.miss++;setMiss()}
+$('#rrnOk').onclick=()=>{
+  const err=$('#rrnErr');
+  if($('#fFront').value!=='480315'){err.textContent='주민등록번호 앞자리를 확인하십시오.';S.miss++;setMiss();return}
+  if($('#fBack').value!=='2'){err.textContent='주민등록번호 뒷자리를 확인하십시오.';S.miss++;setMiss();return}
+  if(!$('#fAgree0').checked){err.textContent='개인정보 조회에 동의하십시오.';S.miss++;setMiss();return}
+  err.textContent='';go('confirm');
 };
 $('#submit').onclick=()=>{
-  const allAgree=$$('.agree').every(c=>c.checked);
-  if(!$('#fHouse').value){$('#formErr').textContent='세대원 수를 선택하십시오.';S.miss++;setMiss();return}
-  if(!allAgree){$('#formErr').textContent='필수 항목에 모두 동의하십시오.';S.miss++;setMiss();return}
+  if(!$('#fPay').value){$('#formErr').textContent='결제 방법을 선택하십시오.';S.miss++;setMiss();return}
+  if(!$$('.agree').every(c=>c.checked)){$('#formErr').textContent='필수 항목에 모두 동의하십시오.';S.miss++;setMiss();return}
   finish(true);
 };
-
 $('#startHard').onclick=()=>start('hard');
 $('#startEasy').onclick=e=>start(e.currentTarget.dataset.next||'easy');
 $('#again').onclick=()=>show('intro');
