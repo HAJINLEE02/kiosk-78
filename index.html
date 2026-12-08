@@ -101,6 +101,38 @@ button{font:inherit;cursor:pointer}
 .easy [data-s="confirm"] .kbtn.dim{background:var(--accent);color:#fff;border-color:var(--accent);font-size:22px}
 .easy [data-s="confirm"] .kbtn.main{background:#fff;color:var(--ink);font-size:18px}
 .easy .help{display:none}
+
+/* 가상 키패드 */
+.field input{caret-color:transparent}
+.field input.on{outline:2px solid #5a7bc4;outline-offset:-1px}
+.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin:6px 0;background:#d7dae0;padding:4px;border-radius:3px}
+.kp button{padding:9px 0;font-size:12px;background:#f4f5f7;border:1px solid #c7cad0;color:#55565c;border-radius:2px;min-height:30px}
+.kp .fn{font-size:9px;background:#e2e4e8;color:#77787d}
+.kp .blank{background:#eceef1}
+.kpnote{font-size:9px;color:#8b8c91;margin-top:2px}
+.easy .kp{grid-template-columns:repeat(3,1fr);gap:8px;padding:8px;background:#e9ebef;border-radius:12px}
+.easy .kp button{font-size:30px;font-weight:700;padding:14px 0;color:var(--ink);background:#fff;border:2px solid #b9bcc4;border-radius:10px;min-height:64px}
+.easy .kp .fn{font-size:19px;font-weight:700;color:var(--ink);background:#f4f5f7}
+.easy .kp .next{background:var(--accent);color:#fff;border-color:var(--accent)}
+.easy .kpnote{font-size:16px;color:var(--ink)}
+.easy .field input.on{outline:3px solid var(--accent)}
+
+/* 대기열·뒷사람·단계 기록·음성 */
+.hud .q{font-size:13px;color:#ffd27a}
+.hud .q.many{color:#ff6b5e}
+.sms{display:block;opacity:0;pointer-events:none}.sms.on{opacity:1}
+#sms{left:0;right:0;top:0;border-radius:0;box-shadow:none;padding:0 10px;height:32px;line-height:32px;background:#fff1c2;color:#5a4a00;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .25s}
+#sms.on{top:0}
+#sms b{display:inline;font-size:inherit;color:#8a6d00;margin:0 6px 0 0}
+.easy #sms{height:58px;line-height:58px}
+.steps{margin:10px 0 4px}
+.steps .st{display:flex;align-items:center;gap:8px;font-size:14px;padding:4px 0}
+.steps .st .nm{width:120px;flex:none}
+.steps .st .bar{height:10px;background:#c9ccd3;border-radius:5px}
+.steps .st.top .bar{background:var(--warn)}
+.steps .st .sec{font-weight:700;white-space:nowrap}
+.say{display:none;font-size:15px;background:#fff;color:var(--ink);border:0;border-radius:99px;padding:6px 12px;font-weight:700}
+.easy .say{display:inline-block}
 </style>
 </head>
 <body>
@@ -128,10 +160,11 @@ button{font:inherit;cursor:pointer}
 
 <!-- 체험 -->
 <section id="play" class="hidden">
-  <div class="hud"><span>남은 시간 <span class="t" id="tLeft">90</span>초</span><span>잘못 누름 <span id="miss">0</span></span></div>
+  <div class="hud"><span>남은 시간 <span class="t" id="tLeft">90</span>초</span><span class="q" id="queue">뒤에 2명 대기</span><span>잘못 누름 <span id="miss">0</span></span></div>
   <div class="me">박순자 · 480315-2****** · 내과 10:30 예약 · 진료카드 없음</div>
   <div id="kiosk">
-    <div class="kbar"><span class="logo">○○대학교병원 무인 접수·수납</span><span class="mini">KIOSK 07 · 대기 많음</span></div>
+    <div class="kbar"><span class="logo">○○대학교병원 무인 접수·수납</span><span class="mini">KIOSK 07 · 대기 많음</span><button class="say" id="sayAgain" type="button">🔊 다시 듣기</button></div>
+    <div class="sms" id="sms"><b>뒷사람</b><span id="smsText"></span></div>
 
     <!-- 홈 -->
     <div class="kbody" data-s="home">
@@ -164,8 +197,10 @@ button{font:inherit;cursor:pointer}
     <div class="kbody hidden" data-s="rrn">
       <button class="back" data-go="idmethod">◀ 이전</button>
       <p class="ktitle">주민등록번호를 입력하십시오</p>
-      <div class="field"><label>앞 6자리 (생년월일)</label><input id="fFront" inputmode="numeric" maxlength="6"></div>
-      <div class="field"><label>뒤 첫째 자리</label><input id="fBack" inputmode="numeric" maxlength="1" style="width:30%"></div>
+      <div class="field"><label>앞 6자리 (생년월일)</label><input id="fFront" readonly inputmode="none" maxlength="6" autocomplete="off"></div>
+      <div class="field"><label>뒤 첫째 자리</label><input id="fBack" readonly inputmode="none" maxlength="1" autocomplete="off" style="width:30%"></div>
+      <div class="kp" id="kp"></div>
+      <p class="kpnote" id="kpNote"></p>
       <div class="chk"><input type="checkbox" id="fAgree0"> 개인정보 조회 동의 (필수)</div>
       <p class="err" id="rrnErr"></p>
       <button class="kbtn main" style="width:100%" id="rrnOk">조회</button>
@@ -216,11 +251,12 @@ button{font:inherit;cursor:pointer}
   <p class="score" id="rScore"></p>
   <p id="rSub"></p>
   <div class="compare hidden" id="rCompare"></div>
+  <div class="steps" id="rSteps"></div>
   <div class="compare">복지 신청은 정부가 대신 해 주는 쪽으로 가고 있습니다(2027년부터 신청 간주·직권 신청 확대). 하지만 <b>병원·은행·식당의 키오스크 앞에서는 아무도 대신해 주지 않습니다.</b></div>
   <h1 style="font-size:20px;margin-top:22px">여러분은 20대입니다.<br>그래도 어려웠다면, 78세에게는?</h1>
   <div class="stat"><div class="n">약 18%</div>키오스크로 주문·접수를 할 수 있는 노인. 75세 이상은 10% 미만.<div class="src">한국보건사회연구원 노인실태조사(2023), 쿠키뉴스 2025.12.2 보도 인용</div></div>
   <div class="stat"><div class="n">54.2% vs 74.5%</div>키오스크 활동률: 고령층 vs 일반 국민.<div class="src">과학기술정보통신부·한국지능정보사회진흥원, 2025 디지털정보격차 실태조사</div></div>
-  <div class="stat"><div class="n">21만 → 53.7만 대</div>키오스크 설치 대수 (2021 → 2023). 기계는 2.5배로 늘었다.<div class="src">한국지능정보사회진흥원 키오스크 정보접근성 현황조사, 쿠키뉴스 2025.12.2 보도 인용</div></div>
+  <div class="stat"><div class="n">21만 → 53.7만 대</div>키오스크 설치 대수 (2021 → 2023). 기계는 약 2.6배로 늘었다.<div class="src">한국지능정보사회진흥원 키오스크 정보접근성 현황조사, 쿠키뉴스 2025.12.2 보도 인용</div></div>
   <div class="stat"><div class="n">56.2</div>고령층의 디지털 역량 (일반 국민 = 100). 스마트폰은 있어도 쓰는 능력에서 격차가 남는다.<div class="src">과학기술정보통신부·한국지능정보사회진흥원, 2025 디지털정보격차 실태조사(보도 인용)</div></div>
   <div class="stat"><div class="n">"노력하여야 한다"</div>2026년 1월 시행된 디지털포용법은 대체수단(사람 창구 등) 제공을 '의무'가 아닌 '노력'으로 정한다. 키오스크 사업자의 접근성 의무(제20조)는 규모별로 3개월~1년 계도 기간을 둔다.<div class="src">디지털포용법 제4조·제20조·제37조</div></div>
   <button class="big" id="startEasy">쉬운 화면으로 다시 해 보기</button>
@@ -236,7 +272,8 @@ let S={}, timer=null, idleTimer=null, spinTimer=null, hardTime=null;
 
 function show(id){['intro','play','result'].forEach(x=>$('#'+x).classList.toggle('hidden',x!==id));window.scrollTo(0,0)}
 function go(s){
-  $$('[data-s]').forEach(e=>e.classList.toggle('hidden',e.dataset.s!==s));S.screen=s;window.scrollTo(0,0);
+  stepMark();$$('[data-s]').forEach(e=>e.classList.toggle('hidden',e.dataset.s!==s));S.screen=s;window.scrollTo(0,0);say(s);
+  if(s==='rrn')kpOpen($('#fFront'));
   if(s==='insure'){ // 자격 조회: 어려운 화면은 오래 기다리고 한 번 실패한다
     clearTimeout(spinTimer); let k=0; const dots=()=>{$('#spinDots').textContent='●'.repeat(k++%4)};
     const iv=setInterval(dots,400);
@@ -244,6 +281,31 @@ function go(s){
     else spinTimer=setTimeout(()=>{clearInterval(iv);go('form')},S.mode==='hard'?2500:600);
   }
 }
+
+// 1) 단계별 시간 기록
+const STEP_NAME={home:'업무 고르기',idmethod:'본인 확인 방법',rrn:'주민번호 입력',confirm:'환자 확인',appts:'예약 고르기',insure:'자격 조회 기다림',form:'동의·결제'};
+function stepMark(next){const now=Date.now();if(S.screen&&S.stepT0){S.steps[S.screen]=(S.steps[S.screen]||0)+(now-S.stepT0)}S.stepT0=now}
+function renderSteps(){
+  const arr=Object.entries(S.steps).map(([k,ms])=>[k,Math.round(ms/1000)]).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
+  if(!arr.length){$('#rSteps').innerHTML='';return}
+  const max=arr[0][1];
+  $('#rSteps').innerHTML=`<p style="font-weight:700;margin-bottom:4px">가장 오래 걸린 단계: ${STEP_NAME[arr[0][0]]} ${arr[0][1]}초</p>`+
+    arr.slice(0,4).map(([k,v],i)=>`<div class="st${i===0?' top':''}"><span class="nm">${STEP_NAME[k]}</span><span class="bar" style="width:${Math.max(6,Math.round(v/max*140))}px"></span><span class="sec">${v}초</span></div>`).join('');
+}
+// 2) 뒤에서 기다리는 사람
+const SMS_LINES=['저기요, 아직 멀었어요?','할머니, 제가 해 드릴까요? 아, 바쁜데…','(한숨) 다른 줄로 갈까…'];
+function queueTick(){
+  const every=S.mode==='hard'?12:20; const n=2+Math.floor((LIMIT-S.left)/every);
+  if(n!==S.queue){S.queue=n;const q=$('#queue');q.textContent=`뒤에 ${n}명 대기`;q.classList.toggle('many',n>=5);
+    if(S.mode==='hard'&&n>=4&&S.smsShown<SMS_LINES.length){const t=SMS_LINES[S.smsShown++];$('#smsText').textContent=t;$('#sms').classList.add('on');setTimeout(()=>$('#sms').classList.remove('on'),3000)}}
+}
+// 3) 쉬운 화면 음성 안내
+const SAY={home:'예약하고 오셨으면, 파란색 도착 확인 버튼을 누르세요.',idmethod:'주민등록번호 입력을 누르세요.',rrn:'생년월일 여섯 자리를 아래 숫자판으로 누르세요.',
+  rrnBack:'이제 뒤 첫째 자리 숫자 하나를 누르세요. 그다음 동의에 표시하고 조회를 누르세요.',confirm:'박순자 님이 맞으면, 파란색 예 버튼을 누르세요.',
+  appts:'내과 열 시 삼십 분 예약을 누르세요.',insure:'잠시만 기다려 주세요.',form:'결제 방법을 고르고, 필수 동의 두 개에 표시한 뒤, 접수를 누르세요.'};
+function say(key){if(S.mode!=='easy'||!('speechSynthesis' in window))return;S.lastSay=key;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(SAY[key]);u.lang='ko-KR';u.rate=0.95;speechSynthesis.speak(u)}catch(e){}}
+$('#sayAgain').onclick=()=>say(S.lastSay||S.screen);
+
 function setMiss(){$('#miss').textContent=S.miss}
 function popup(title,msg,{ok='확인',onOk=null,closeable=true}={}){
   $('#mt').textContent=title;$('#mm').textContent=msg;$('#mok').textContent=ok;
@@ -253,7 +315,7 @@ function closePop(){$('#modal').classList.add('hidden');const f=S.onOk;S.onOk=nu
 $('#mok').onclick=closePop;$('#mx').onclick=closePop;
 
 function start(mode){
-  S={mode,miss:0,left:LIMIT,t0:Date.now(),done:false,insureFailed:false,
+  S={mode,miss:0,left:LIMIT,t0:Date.now(),done:false,insureFailed:false,steps:{},stepT0:0,screen:null,queue:0,smsShown:0,lastSay:null,
      blur:mode==='hard'&&$('#optBlur').checked, tremor:mode==='hard'&&$('#optTremor').checked};
   app.classList.toggle('hard',S.blur);app.classList.toggle('easy',mode==='easy');
   $$('#kiosk input').forEach(i=>i.type==='checkbox'?i.checked=false:i.value='');
@@ -262,11 +324,12 @@ function start(mode){
   setMiss();$('#tLeft').textContent=LIMIT;$('#tLeft').classList.remove('low');
   show('play');go('home');$('#modal').classList.add('hidden');
   clearInterval(timer);clearTimeout(idleTimer);clearTimeout(spinTimer);
+  $('#sms').classList.remove('on');queueTick();
   timer=setInterval(tick,1000);
   if(mode==='hard')popup('[안내] 독감 예방접종','65세 이상 무료 독감 예방접종은 1층 예방접종실에서 받으십시오. 접수기에서는 예방접종을 접수할 수 없습니다. 오늘 하루 보지 않기 □',{ok:'닫기'});
 }
 function tick(){
-  S.left--;$('#tLeft').textContent=S.left;
+  S.left--;$('#tLeft').textContent=S.left;queueTick();
   if(S.left<=15)$('#tLeft').classList.add('low');
   if(S.mode==='hard'&&S.left===45&&!S.done){
     popup('화면 시간 초과 안내','입력이 없어 8초 후 처음 화면으로 돌아갑니다. 계속하시려면 연장을 누르십시오.',{ok:'연장',closeable:false,onOk:()=>clearTimeout(idleTimer)});
@@ -275,7 +338,8 @@ function tick(){
   if(S.left<=0)finish(false);
 }
 function finish(ok){
-  clearInterval(timer);clearTimeout(idleTimer);clearTimeout(spinTimer);S.done=true;
+  clearInterval(timer);clearTimeout(idleTimer);clearTimeout(spinTimer);S.done=true;stepMark();renderSteps();$('#sms').classList.remove('on');
+  try{speechSynthesis.cancel()}catch(e){}
   const sec=Math.round((Date.now()-S.t0)/1000);
   $('#rTag').textContent=S.mode==='easy'?'쉬운 화면 결과':'결과';
   $('#rScore').textContent=ok?`접수 완료 · ${sec}초`:'시간 초과';
@@ -307,6 +371,33 @@ kiosk.addEventListener('click',e=>{
   go(el.dataset.go);
 });
 
+
+// 가상 키패드: 휴대폰 키보드 대신 키오스크 화면의 숫자판으로 입력한다
+let kpTarget=null;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function kpOpen(inp){if(inp&&inp.id==='fBack'&&kpTarget!==inp)say('rrnBack');kpTarget=inp;$$('#kiosk .field input').forEach(i=>i.classList.toggle('on',i===inp));renderKp()}
+function renderKp(){
+  let keys;
+  if(S.mode==='easy'){keys=['1','2','3','4','5','6','7','8','9','한 칸 지우기','0','다음 칸'];
+    $('#kpNote').textContent=kpTarget&&kpTarget.id==='fBack'?'뒤 첫째 자리 숫자 하나를 누르세요.':'생년월일 6자리를 누르세요.';}
+  else{ // 보안 키패드처럼 숫자 자리가 매번 바뀌고, 빈 칸이 섞여 있다
+    keys=[...shuffle(['0','1','2','3','4','5','6','7','8','9','','']),'정정','재배열','전체삭제','입력완료'];
+    $('#kpNote').textContent='보안을 위해 키패드 배열이 무작위로 바뀝니다.';}
+  $('#kp').innerHTML=keys.map(k=>{const fn=!/^\d$/.test(k);const cls=k===''?'blank':(fn?'fn':'')+(k==='다음 칸'?' next':'');
+    return `<button type="button" class="${cls}" data-k="${k}">${k||'&nbsp;'}</button>`}).join('');
+}
+$('#kp').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||!kpTarget)return;const k=b.dataset.k;const inp=kpTarget,max=+inp.maxLength;
+  if(/^\d$/.test(k)){if(inp.value.length<max)inp.value+=k;
+    if(S.mode==='easy'&&inp.id==='fFront'&&inp.value.length===6)kpOpen($('#fBack'));return}
+  if(k==='')return; // 빈 칸: 눌러도 아무 일도 없다
+  if(k==='정정'||k==='한 칸 지우기'){inp.value=inp.value.slice(0,-1);return}
+  if(k==='전체삭제'){inp.value='';return}
+  if(k==='재배열'){renderKp();return}
+  if(k==='입력완료'||k==='다음 칸'){if(inp.id==='fFront')kpOpen($('#fBack'));else if(S.mode==='easy')$('#fAgree0').focus();return}
+});
+['#fFront','#fBack'].forEach(id=>$(id).addEventListener('click',e=>kpOpen(e.currentTarget)));
+
 $('#rrnOk').onclick=()=>{
   const err=$('#rrnErr');
   if($('#fFront').value!=='480315'){err.textContent='주민등록번호 앞자리를 확인하십시오.';S.miss++;setMiss();return}
@@ -321,7 +412,7 @@ $('#submit').onclick=()=>{
 };
 $('#startHard').onclick=()=>start('hard');
 $('#startEasy').onclick=e=>start(e.currentTarget.dataset.next||'easy');
-$('#again').onclick=()=>show('intro');
+$('#again').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}show('intro')};
 </script>
 </body>
 </html>
