@@ -40,7 +40,7 @@ button{font:inherit;cursor:pointer}
 
 /* 무인 접수기 화면 */
 #kiosk{min-height:calc(100vh - 72px);font-size:11px;color:#55565c;position:relative}
-.hard #kiosk{filter:blur(1.1px) contrast(.82);animation:shake .22s infinite}
+.blurv #kiosk{filter:blur(1.1px) contrast(.82);animation:shake .22s infinite}
 @keyframes shake{0%{transform:translate(0,0)}25%{transform:translate(.6px,-.5px)}50%{transform:translate(-.5px,.6px)}75%{transform:translate(.5px,.4px)}}
 .kbar{background:#3d4a5c;color:#e8eaee;padding:9px 10px;display:flex;justify-content:space-between;align-items:center}
 .kbar .logo{font-weight:700;font-size:12px}
@@ -121,10 +121,11 @@ button{font:inherit;cursor:pointer}
 .hud .q{font-size:13px;color:#ffd27a}
 .hud .q.many{color:#ff6b5e}
 .sms{display:block;opacity:0;pointer-events:none}.sms.on{opacity:1}
-#sms{left:0;right:0;top:0;border-radius:0;box-shadow:none;padding:0 10px;height:32px;line-height:32px;background:#fff1c2;color:#5a4a00;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .25s}
-#sms.on{top:0}
-#sms b{display:inline;font-size:inherit;color:#8a6d00;margin:0 6px 0 0}
-.easy #sms{height:58px;line-height:58px}
+#sms{position:sticky;top:42px;z-index:60;height:0;overflow:visible;opacity:0;pointer-events:none;transition:opacity .2s}
+#sms.on{opacity:1}
+#sms b,#sms span{position:relative;top:4px}
+#sms b{margin-left:10px;font-size:13px;color:#fff;background:#c4362c;padding:4px 8px;border-radius:99px 0 0 99px;display:inline-block}
+#sms span{display:inline-block;font-size:15px;font-weight:800;color:#1d1d1f;background:#fff;padding:4px 12px 4px 8px;border-radius:0 99px 99px 0;box-shadow:0 3px 12px rgba(0,0,0,.35);max-width:78%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:top}
 .steps{margin:10px 0 4px}
 .steps .st{display:flex;align-items:center;gap:8px;font-size:14px;padding:4px 0}
 .steps .st .nm{width:120px;flex:none}
@@ -154,17 +155,19 @@ button{font:inherit;cursor:pointer}
     <label><input type="checkbox" id="optBlur" checked> 노안 (화면이 흐리게 보임)</label>
     <label><input type="checkbox" id="optTremor" checked> 손 떨림 (누른 곳이 가끔 빗나감)</label>
   </div>
-  <button class="big" id="startHard">시작하기</button>
+  <button class="big" id="startHard">시작하기 (지금 병원 화면)</button>
+  <button class="big alt" id="startEasyIntro">쉬운 화면으로 시작</button>
+  <p class="note" style="margin-top:8px">노안·손 떨림은 두 화면 모두에 똑같이 적용됩니다. 사람은 그대로 두고 화면만 바꿔 볼 수 있습니다.</p>
   <p class="note">이 화면은 수업용 가상 화면입니다. 실제 병원이나 기관과 관계없습니다. 입력한 정보는 어디에도 저장하거나 보내지 않습니다.</p>
 </section>
 
 <!-- 체험 -->
 <section id="play" class="hidden">
   <div class="hud"><span>남은 시간 <span class="t" id="tLeft">90</span>초</span><span class="q" id="queue">뒤에 2명 대기</span><span>잘못 누름 <span id="miss">0</span></span></div>
+  <div id="sms"><b>💬 뒷사람</b><span id="smsText"></span></div>
   <div class="me">박순자 · 480315-2****** · 내과 10:30 예약 · 진료카드 없음</div>
   <div id="kiosk">
     <div class="kbar"><span class="logo">○○대학교병원 무인 접수·수납</span><span class="mini">KIOSK 07 · 대기 많음</span><button class="say" id="sayAgain" type="button">🔊 다시 듣기</button></div>
-    <div class="sms" id="sms"><b>뒷사람</b><span id="smsText"></span></div>
 
     <!-- 홈 -->
     <div class="kbody" data-s="home">
@@ -316,8 +319,8 @@ $('#mok').onclick=closePop;$('#mx').onclick=closePop;
 
 function start(mode){
   S={mode,miss:0,left:LIMIT,t0:Date.now(),done:false,insureFailed:false,steps:{},stepT0:0,screen:null,queue:0,smsShown:0,lastSay:null,
-     blur:mode==='hard'&&$('#optBlur').checked, tremor:mode==='hard'&&$('#optTremor').checked};
-  app.classList.toggle('hard',S.blur);app.classList.toggle('easy',mode==='easy');
+     blur:$('#optBlur').checked, tremor:$('#optTremor').checked};
+  app.classList.toggle('blurv',S.blur);app.classList.toggle('easy',mode==='easy');
   $$('#kiosk input').forEach(i=>i.type==='checkbox'?i.checked=false:i.value='');
   $$('#kiosk select').forEach(s=>s.value='');
   $('#rrnErr').textContent='';$('#formErr').textContent='';
@@ -341,16 +344,17 @@ function finish(ok){
   clearInterval(timer);clearTimeout(idleTimer);clearTimeout(spinTimer);S.done=true;stepMark();renderSteps();$('#sms').classList.remove('on');
   try{speechSynthesis.cancel()}catch(e){}
   const sec=Math.round((Date.now()-S.t0)/1000);
-  $('#rTag').textContent=S.mode==='easy'?'쉬운 화면 결과':'결과';
+  $('#rTag').textContent=(S.mode==='easy'?'쉬운 화면 결과':'지금 병원 화면 결과')+' · '+([S.blur?'노안':'',S.tremor?'손 떨림':''].filter(Boolean).join('·')||'조건 없음');
   $('#rScore').textContent=ok?`접수 완료 · ${sec}초`:'시간 초과';
   $('#rSub').textContent=ok?`대기번호 B-047 · 내과 2층. 잘못 누른 횟수 ${S.miss}번.`:`박순자 님은 10시 30분 진료에 늦었습니다. 창구에는 23명이 기다리고 있습니다. 잘못 누른 횟수 ${S.miss}번.`;
-  if(S.mode==='hard')hardTime=ok?sec:null;
+  if(S.mode==='hard'){hardTime=ok?sec:null;window.__ranHard=true;}
   const c=$('#rCompare');
-  if(S.mode==='easy'){c.classList.remove('hidden');c.textContent=`어려운 화면: ${hardTime?hardTime+'초':'실패'} → 쉬운 화면: ${ok?sec+'초':'실패'}. 사람은 같고, 화면만 바뀌었습니다.`}
+  const cond=[S.blur?'노안':'',S.tremor?'손 떨림':''].filter(Boolean).join('·')||'조건 없음';
+  if(S.mode==='easy'&&window.__ranHard){c.classList.remove('hidden');c.textContent=`어려운 화면: ${hardTime?hardTime+'초':'실패'} → 쉬운 화면: ${ok?sec+'초':'실패'} (${cond}). 사람은 같고, 화면만 바뀌었습니다.`}
   else c.classList.add('hidden');
   $('#startEasy').textContent=S.mode==='easy'?'어려운 화면으로 다시 해 보기':'쉬운 화면으로 다시 해 보기';
   $('#startEasy').dataset.next=S.mode==='easy'?'hard':'easy';
-  app.classList.remove('hard','easy');
+  app.classList.remove('blurv','easy');
   show('result');
 }
 
@@ -411,6 +415,7 @@ $('#submit').onclick=()=>{
   finish(true);
 };
 $('#startHard').onclick=()=>start('hard');
+$('#startEasyIntro').onclick=()=>start('easy');
 $('#startEasy').onclick=e=>start(e.currentTarget.dataset.next||'easy');
 $('#again').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}show('intro')};
 </script>
